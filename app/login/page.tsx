@@ -19,16 +19,16 @@ export default function Login() {
 
     try {
       const cred = await signInWithEmailAndPassword(auth, email, password);
-    //   const idToken = await cred.user.getIdToken();
+      const idToken = await cred.user.getIdToken();
 
-    //   await fetch("/api/session", {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //       Accept: "application/json",
-    //     },
-    //     body: JSON.stringify({ idToken }),
-    //   });
+      await fetch("/api/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ idToken }),
+      });
     } catch (err) {
       console.error(err);
       setError("Wrong email or password.");
