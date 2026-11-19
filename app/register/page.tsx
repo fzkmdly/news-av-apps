@@ -105,7 +105,6 @@ export default function Register() {
           onSubmit={handleSubmit}
           className="space-y-4 rounded-xl border p-6 shadow-sm"
         >
-          <h1 className="text-xl font-semibold">Register</h1>
 
           <Field label="Full name">
             <input
