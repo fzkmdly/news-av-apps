@@ -70,12 +70,12 @@ export default async function Home() {
               >
                 For You
               </a>
-              <a
+              {/* <a
                 href="/contact"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900"
               >
                 Contact
-              </a>
+              </a> */}
               <AuthButton />
             </nav>
           </div>

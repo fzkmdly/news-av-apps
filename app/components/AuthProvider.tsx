@@ -11,7 +11,7 @@ const AuthContext = createContext<{ user: User | null; loading: boolean }>({
 });
 export const useAuth = () => useContext(AuthContext);
 
-const PROTECTED = ["/dashboard"];
+const PROTECTED = ["/dashboard", "/profile"];
 const AUTH_PAGES = ["/login"];
 
 export default function AuthProvider({

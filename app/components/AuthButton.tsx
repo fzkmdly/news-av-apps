@@ -15,6 +15,12 @@ export default function AuthButton() {
         >
           Dashboard
         </Link>
+        <Link
+          href="/profile"
+          className="text-sm font-medium text-gray-600 hover:text-gray-900"
+        >
+          My Profile
+        </Link>
         <Logout />
       </>
     ) : (
