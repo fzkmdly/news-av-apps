@@ -1,3 +1,4 @@
+import { getAuthor } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -22,4 +23,12 @@ export async function POST(req: NextRequest) {
     console.error("DB error:", error);
     return NextResponse.json({ error: "Failed to save" }, { status: 500 });
   }
+}
+
+export async function GET(req: NextRequest) {
+  const user = await getAuthor(req)
+
+  if (!user) return NextResponse.json({ error: "Unauthorized User" });
+
+  return NextResponse.json({user})
 }

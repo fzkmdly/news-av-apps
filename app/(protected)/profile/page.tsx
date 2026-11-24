@@ -7,9 +7,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+type Article = {
+  id: string;
+  headline: string;
+  slug: string;
+  status: string;
+  postdate: string;
+  categories: { name: string };
+};
+
 export default function Account() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [data, setData] = useState();
+  const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -22,10 +33,22 @@ export default function Account() {
       setError("Could not load your articles.");
     } else {
       const data = await res.json();
-      console.log(data)
-      return data;
+      setArticles(data.articles)
     }
   }, []);
+
+  const userLoad = useCallback(async (u: User) => {
+    const token = await u.getIdToken();
+    const res = await fetch("/api/account", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      setError("Could not load your articles.");
+    } else {
+      const datas = await res.json();
+      setData(datas.user)
+    }
+  }, [])
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
@@ -35,6 +58,7 @@ export default function Account() {
       }
       setUser(u);
       load(u);
+      userLoad(u)
     });
   }, [router, load]);
 
@@ -82,12 +106,12 @@ export default function Account() {
             {/* first letter of name, e.g. profile?.name?.[0] */}J
           </div>
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{ user?.email}</p>
+            <p className="truncate text-lg font-semibold">{data?.name}</p>
             <p className="truncate text-sm text-zinc-500">{user?.email}</p>
           </div>
           <div className="ml-auto text-right text-sm text-zinc-500">
             <p className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
-              0
+              { articles.length}
             </p>
             <p>Articles</p>
           </div>
