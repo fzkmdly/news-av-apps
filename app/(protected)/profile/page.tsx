@@ -5,7 +5,7 @@ import Logout from "@/app/components/Logout";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 type Article = {
   id: string;
@@ -16,13 +16,23 @@ type Article = {
   categories: { name: string };
 };
 
+interface UserAccount { 
+  id: string | null,
+  name: string | null,
+  email: string | null,
+  bio: string | null
+}
+
+type Status = "Idle" | "Loading" | "Updated" | "Error";
+
 export default function Account() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [data, setData] = useState();
+  const [data, setData] = useState<UserAccount | null>(null);
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState<Status>("Idle");
 
   const load = useCallback(async (u: User) => {
     const token = await u.getIdToken();
@@ -56,6 +66,7 @@ export default function Account() {
         router.replace("/login");
         return;
       }
+      console.log(auth.currentUser)
       setUser(u);
       load(u);
       userLoad(u)
@@ -67,7 +78,29 @@ export default function Account() {
     await signOut(auth);
   }
 
-  function handleSave() { }
+  async function handleSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!user) return;
+
+    const formData = e.currentTarget
+    const body = Object.fromEntries(new FormData(formData).entries())
+
+    try {
+      const token = await user.getIdToken()
+      const res = await fetch("/api/account", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error();
+    } catch (error) {
+      setError("Could not save the your changes.");
+    }
+  }
 
   function handleResetPassword() { }
 
@@ -111,7 +144,7 @@ export default function Account() {
           </div>
           <div className="ml-auto text-right text-sm text-zinc-500">
             <p className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
-              { articles.length}
+              {articles.length}
             </p>
             <p>Articles</p>
           </div>
@@ -132,6 +165,7 @@ export default function Account() {
               id="fullname"
               name="fullname"
               type="text"
+              defaultValue={data?.name ?? ""}
               required
               className="w-full rounded-lg border p-2"
             />
@@ -143,6 +177,7 @@ export default function Account() {
             </label>
             <input
               id="email"
+              name="email"
               type="email"
               value={user?.email ?? ""}
               disabled
@@ -162,6 +197,7 @@ export default function Account() {
               id="bio"
               name="bio"
               rows={4}
+              defaultValue={data?.bio ?? ""}
               className="w-full rounded-lg border p-2"
             />
           </div>
@@ -170,8 +206,9 @@ export default function Account() {
             <button
               type="submit"
               className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white disabled:opacity-50"
+              disabled={ status === "Loading"}
             >
-              Save changes
+              {status === "Loading" ? "Sending..." : "Save"}
             </button>
           </div>
         </form>
