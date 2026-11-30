@@ -3,7 +3,7 @@
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { auth } from "../api/firebase/firabase";
+import { auth } from "@/app/api/firebase/firabase";
 
 function Field({
   label,

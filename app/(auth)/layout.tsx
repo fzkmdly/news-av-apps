@@ -4,7 +4,6 @@ import { getSession } from "@/lib/session-verifier";
 
 async function Gate({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  console.log(session)
   if (session) redirect("/dashboard");
   return <>{children}</>;
 }
