@@ -14,7 +14,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<p className="p-10 text-center">Loading...</p>}>
       <Gate>{children}</Gate>
     </Suspense>
   );
