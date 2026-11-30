@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { cacheLife, cacheTag } from "next/cache";
 import AuthProvider from "./components/AuthProvider";
 import AuthButton from "./components/AuthButton";
+import SiteHeader from "./components/SiteHeader";
 
 // export const revalidate = 60; // re-fetch at most once a minute
 
@@ -45,40 +46,8 @@ export default async function Home() {
       {/* Header */}
 
       <AuthProvider>
-        <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <section className="flex max-w-6xl items-center justify-start gap-5">
-              {/* <a href="/">
-                  <img src="/assets/rafale_c_f3.png" alt="me" className="w-16 " />
-                </a> */}
-              {/* <Image src="/assets/Here_Want_a_Hug.svg" alt="me" width={64} height={64} unoptimized={true}/> */}
-              <a href="/" className="text-lg font-semibold text-gray-900">
-                Aviation News
-              </a>
-            </section>
-
-            <nav className="hidden items-center gap-8 md:flex">
-              <a
-                href="/"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900"
-              >
-                Home
-              </a>
-              <a
-                href="/foryou"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900"
-              >
-                For You
-              </a>
-              {/* <a
-                href="/contact"
-                className="text-sm font-medium text-gray-600 hover:text-gray-900"
-              >
-                Contact
-              </a> */}
-              <AuthButton />
-            </nav>
-          </div>
+        <header>
+          <SiteHeader />
         </header>
       </AuthProvider>
 

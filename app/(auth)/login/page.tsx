@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../api/firebase/firabase";
+import React, { useEffect, useState } from "react";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { NextResponse } from "next/server";
 import { router } from "next/client";
+import { auth } from "@/app/api/firebase/firabase";
 
 const inputClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 " +
@@ -33,6 +33,10 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState<boolean>(false)
 
+  useEffect(() => {
+    signOut(auth);
+  }, []);
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -45,7 +49,7 @@ export default function Login() {
       const cred = await signInWithEmailAndPassword(auth, email, password);
       const idToken = await cred.user.getIdToken();
 
-      await fetch("/api/session", {
+      const res = await fetch("/api/session", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -53,6 +57,10 @@ export default function Login() {
         },
         body: JSON.stringify({ idToken }),
       });
+
+      if (!res.ok) throw new Error("Session failed");
+
+      window.location.assign("/dashboard");
     } catch (err) {
       console.error(err);
       setError("Wrong email or password.");

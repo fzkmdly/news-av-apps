@@ -96,6 +96,7 @@ export default function Dashboard() {
 
   async function handleLogout() {
     await signOut(auth);
+    await fetch('/api/session', {method: "DELETE"})
     router.push("/login");
   }
 

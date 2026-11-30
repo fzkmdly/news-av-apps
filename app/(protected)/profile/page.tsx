@@ -66,7 +66,6 @@ export default function Account() {
         router.replace("/login");
         return;
       }
-      console.log(auth.currentUser)
       setUser(u);
       load(u);
       userLoad(u)

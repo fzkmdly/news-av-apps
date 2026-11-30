@@ -5,6 +5,7 @@ import {
   EmailAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
+  signOut,
   updatePassword,
   User,
 } from "firebase/auth";
@@ -105,7 +106,9 @@ export default function ResetPass() {
       await updatePassword(user, newPassword);
 
       // 3. Only redirect on success
-      router.replace("/profile");
+      await fetch("/api/session", { method: "DELETE" });
+      await signOut(auth);
+      router.replace("/login");
     } catch (err: any) {
       console.error(err?.code, err?.message);
       setError(friendlyError(err?.code ?? ""));
