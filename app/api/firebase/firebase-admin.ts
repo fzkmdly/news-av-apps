@@ -5,9 +5,9 @@ const app =
   getApps()[0] ??
   initializeApp({
     credential: cert({
-      privateKey: process.env.NEXT_PUBLIC_FIREBASE_PRIVATEKEY,
       projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-      clientEmail: process.env.NEXT_PUBLIC_FIREBASE_CLIENTEMAIL
+      privateKey: process.env.FIREBASE_PRIVATE_KEY,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL?.replace(/\\n/g, "\n"),
     }),
   });
 
