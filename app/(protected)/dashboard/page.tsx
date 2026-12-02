@@ -210,34 +210,36 @@ export default function Dashboard() {
           ) : (
             <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
               {articles.map((a) => (
-                <li key={a.id} className="flex items-center gap-4 p-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{a.headline}</p>
-                    <p className="text-sm text-zinc-500">
-                      {a.categories.name} ·{" "}
-                      {new Date(a.postdate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      a.status === "published"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-zinc-200 text-zinc-700"
-                    }`}
-                  >
-                    {a.status}
-                  </span>
-                  <button
-                    onClick={() => handleDelete(a.id)}
-                    className="text-sm text-red-600 hover:underline"
-                  >
-                    Delete
-                  </button>
-                </li>
+                <Link href={`/dashboard/${a.id}/edit`} key={a.id}>
+                  <li key={a.id} className="flex items-center gap-4 p-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{a.headline}</p>
+                      <p className="text-sm text-zinc-500">
+                        {a.categories.name} ·{" "}
+                        {new Date(a.postdate).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        a.status === "published"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-zinc-200 text-zinc-700"
+                      }`}
+                    >
+                      {a.status}
+                    </span>
+                    <button
+                      onClick={() => handleDelete(a.id)}
+                      className="text-sm text-red-600 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </li>
+                </Link>
               ))}
             </ul>
           )}

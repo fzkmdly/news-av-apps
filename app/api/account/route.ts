@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const user = await getAuthor(req)
+  const user = await getAuthor()
 
   if (!user) return NextResponse.json({ error: "Unauthorized User" });
 
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   const { fullname, bio } = await req.json();
-  const authorUser = await getAuthor(req);
+  const authorUser = await getAuthor();
 
   if (!authorUser)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

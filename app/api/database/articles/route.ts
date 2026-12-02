@@ -13,7 +13,7 @@ function slugify(text: string) {
 }
 
 export async function GET(req: Request) {
-  const author = await getAuthor(req);
+  const author = await getAuthor();
   if (!author)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const author = await getAuthor(req);
+  const author = await getAuthor();
   if (!author)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -48,7 +48,6 @@ export async function POST(req: Request) {
         category_id,
         author_id: author.id,
         status: status === "published" ? "published" : "draft",
-        // random suffix keeps the slug unique
         slug: `${slugify(headline)}-${Math.random().toString(36).slice(2, 7)}`,
       },
     });
