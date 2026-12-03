@@ -152,7 +152,7 @@ Authors, categories, and tags must exist before articles do. Add sample rows wit
 - [x] Author dashboard (create and delete)
 - [x] Profile page
 - [x] Edit article
-- [ ] Tags in the article form and a tag page
+- [x] Tags in the article form and a tag page
 - [ ] Search and pagination
 - [ ] Cover image upload
 - [ ] Roles and an editor approval flow
