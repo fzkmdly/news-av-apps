@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import AuthButton from "./AuthButton";
+import Form from "next/form";
 
 async function getNavCategories() {
   "use cache";
@@ -20,10 +21,23 @@ export default async function SiteHeader() {
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
         <Link href="/" className="text-2xl font-bold tracking-tight">
           The Daily News
         </Link>
+
+        <Form
+          action="/"
+          className="order-last w-full sm:order-0 sm:ml-auto sm:w-64"
+        >
+          <input
+            name="q"
+            type="search"
+            placeholder="Search articles..."
+            className="w-full rounded-full border border-zinc-300 bg-transparent px-4 py-1.5 text-sm dark:border-zinc-700"
+          />
+        </Form>
+
         <AuthButton />
       </div>
 
