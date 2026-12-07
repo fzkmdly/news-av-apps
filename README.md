@@ -4,7 +4,7 @@ A full-stack news outlet built with Next.js. Authors can register, log in, and p
 
 **Live demo:** _add your deployed link here_
 
-![Screenshot of the home page](./docs/home.png)
+![Screenshot of the home page](./docs/screenshot/home.png)
 
 ## Features
 
@@ -45,7 +45,7 @@ authors 1 ────< articles >──── 1 categories (self-referencing: p
                  tags
 ```
 
-![ER diagram](./docs/er-diagram.png)
+![ER diagram](./docs/diagram/er-diagram.png)
 
 | Table | Purpose |
 |---|---|
