@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { excerpt, formatDate } from "@/lib/format";
+import Image from "next/image";
 
 type Props = {
   a: {
@@ -10,12 +11,24 @@ type Props = {
     postdate: Date;
     authors: { name: string };
     categories: { name: string };
+    cover_image: string | null;
   };
 };
 
 export default function CardArticle({ a }: Props) {
   return (
     <article className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+      {a.cover_image && (
+        <div className="relative mb-3 aspect-video overflow-hidden rounded-lg">
+          <Image
+            src={a.cover_image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 320px, 100vw"
+            className="object-cover"
+          />
+        </div>
+      )}
       <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
         {a.categories.name}
       </p>

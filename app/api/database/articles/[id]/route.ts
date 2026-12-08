@@ -12,6 +12,10 @@ function slugify(text: string) {
     .slice(0, 60);
 }
 
+const coverOk = (u: unknown): u is string =>
+  typeof u === "string" &&
+  /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(u);
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -39,7 +43,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const { headline, main, category_id, status } = await req.json();
+  const { headline, main, category_id, status, cover_image } = await req.json();
 
   if (!headline?.trim() || !main?.trim() || !category_id) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
@@ -52,6 +56,7 @@ export async function PATCH(
       main: main.trim(),
       category_id,
       status: status === "published" ? "published" : "draft",
+      cover_image: coverOk(cover_image) ? cover_image : {},
     },
   });
 

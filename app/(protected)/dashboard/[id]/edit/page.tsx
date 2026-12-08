@@ -29,6 +29,7 @@ async function EditContent({ params }: { params: Promise<{ id: string }> }) {
         main: article.main,
         category_id: article.category_id,
         status: article.status,
+        cover_image: article.cover_image
       }}
     />
   );

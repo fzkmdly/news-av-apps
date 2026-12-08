@@ -10,6 +10,7 @@ type Props = {
     main: string;
     category_id: string;
     status: string;
+    cover_image: string | null;
   };
   categories: { id: string; name: string }[];
 };
@@ -22,11 +23,24 @@ export default function EditForm({ article, categories }: Props) {
   async function handleEdit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const body = Object.fromEntries(new FormData(form).entries());
+    const data = new FormData(form);
+    const file = data.get("cover") as File | null;
+    data.delete("cover")
+    const body = Object.fromEntries(data.entries());
 
     setBusy(true);
     setError("");
     try {
+      if (file && file.size > 0) { 
+        const fd = new FormData()
+        fd.append("file", file)
+        const repCo = await fetch("/api/database/upload", {
+          method: "POST", 
+          body: fd
+        })
+        if (!repCo.ok) throw new Error("Upload failed");
+        body.cover_image = (await repCo.json()).url;
+      }
       const res = await fetch(`/api/database/articles/${article.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -50,6 +64,12 @@ export default function EditForm({ article, categories }: Props) {
       >
         <h2 className="text-lg font-semibold">Edit article</h2>
 
+        <input
+          type="file"
+          name="cover"
+          accept="image/png,image/jpeg,image/webp"
+          className="text-sm"
+        />
         <input
           name="headline"
           required

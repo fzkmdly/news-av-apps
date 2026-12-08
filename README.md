@@ -154,7 +154,7 @@ Authors, categories, and tags must exist before articles do. Add sample rows wit
 - [x] Edit article
 - [x] Tags in the article form and a tag page
 - [x] Search and pagination
-- [ ] Cover image upload
+- [x] Cover image upload
 - [ ] Roles and an editor approval flow
 - [ ] SEO metadata, sitemap, and RSS feed
 

@@ -56,12 +56,26 @@ export default function Dashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const form = e.currentTarget; // grab it before any await
-    const body = Object.fromEntries(new FormData(form).entries());
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const file = data.get("cover") as File | null;
+    data.delete("cover");
+    const body: Record<string, unknown> = Object.fromEntries(data.entries());
 
     setBusy(true);
     setError("");
     try {
+       if (file && file.size > 0) {
+         const fd = new FormData();
+         fd.append("file", file);
+         const up = await fetch("/api/database/upload", {
+           method: "POST",
+           body: fd,
+         });
+         if (!up.ok) throw new Error("Upload failed");
+         body.cover_image = (await up.json()).url;
+       }
+
       const token = await user.getIdToken();
       const res = await fetch("/api/database/articles", {
         method: "POST",
@@ -153,6 +167,12 @@ export default function Dashboard() {
           className="space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <h2 className="text-lg font-semibold">New article</h2>
+          <input
+            type="file"
+            name="cover"
+            accept="image/png,image/jpeg,image/webp"
+            className="text-sm"
+          />
           <input
             name="headline"
             required

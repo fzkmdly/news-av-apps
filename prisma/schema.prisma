@@ -26,6 +26,7 @@ model articles {
   main         String
   status       String         @default("draft")
   postdate     DateTime       @default(now()) @db.Timestamptz(6)
+  cover_image  String?
   article_tags article_tags[]
   authors      authors        @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   categories   categories     @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
