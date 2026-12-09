@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuthor } from "@/lib/auth-server";
+import { isEditor } from "@/lib/roles";
 
 function slugify(text: string) {
   return text
@@ -44,6 +45,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   }
 
+  let nextStatus: "draft" | "pending" | "published" = "draft";
+  if (status === "published") {
+    nextStatus = isEditor(author) ? "published" : "pending";
+  }
+
   try {
     const article = await prisma.articles.create({
       data: {
@@ -51,7 +57,7 @@ export async function POST(req: Request) {
         main: main.trim(),
         category_id,
         author_id: author.id,
-        status: status === "published" ? "published" : "draft",
+        status: nextStatus,
         slug: `${slugify(headline)}-${Math.random().toString(36).slice(2, 7)}`,
         cover_image: coverOk(cover_image) ? cover_image : null
       },

@@ -41,6 +41,7 @@ model authors {
   name     String
   email    String     @unique
   bio      String
+  role     String     @default("author")
   articles articles[]
 }
 

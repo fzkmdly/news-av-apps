@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuthor } from "@/lib/auth-server";
+import { isEditor } from "@/lib/roles";
 
 function slugify(text: string) {
   return text
@@ -49,13 +50,27 @@ export async function PATCH(
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   }
 
+  const existing = await prisma.articles.findFirst({
+    where: { id, author_id: author.id },
+    select: { status: true },
+  });
+  
+  if (!existing)
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  let nextStatus: "draft" | "pending" | "published" = "draft";
+  if (status === "published") {
+    nextStatus = isEditor(author) ? "published" : "pending";
+  }
+
   const result = await prisma.articles.updateMany({
-    where: { id, author_id: author.id }, // ownership check
+    // ownership check
+    where: { id, author_id: author.id },
     data: {
       headline: headline.trim(),
       main: main.trim(),
       category_id,
-      status: status === "published" ? "published" : "draft",
+      status: nextStatus,
       cover_image: coverOk(cover_image) ? cover_image : {},
     },
   });
