@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import Image from "next/image";
+import type { Metadata } from "next";
 
 async function getArticle(slug: string) {
   "use cache";
@@ -14,6 +15,57 @@ async function getArticle(slug: string) {
     where: { slug, status: "published" },
     include: { authors: true, categories: true },
   });
+}
+
+export async function generateStaticParams() {
+  const rows = await prisma.articles.findMany({
+    where: { status: "published" },
+    orderBy: { postdate: "desc" },
+    take: 50,
+    select: { slug: true },
+  });
+  return rows.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+  cacheTag("articles");
+
+  const { slug } = await params;
+  const article = await getArticle(slug);
+  if (!article) return { title: "Article not found" };
+
+  const description = article.main.replace(/\s+/g, " ").slice(0, 160).trimEnd();
+  const images = article.cover_image
+    ? [{ url: article.cover_image }]
+    : undefined;
+
+  return {
+    title: article.headline,
+    description,
+    alternates: { canonical: `/articles/${article.slug}` },
+    openGraph: {
+      type: "article",
+      title: article.headline,
+      description,
+      url: `/articles/${article.slug}`,
+      publishedTime: article.postdate.toISOString(),
+      authors: [article.authors.name],
+      section: article.categories.name,
+      images,
+    },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title: article.headline,
+      description,
+      images: article.cover_image ? [article.cover_image] : undefined,
+    },
+  };
 }
 
 async function ArticleContent({

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+import { SITE_NAME } from "@/lib/site";
 
 async function getCategory(slug: string) {
   "use cache";
@@ -22,6 +24,31 @@ async function getCategory(slug: string) {
       },
     },
   });
+}
+
+export async function generateStaticParams() {
+  const rows = await prisma.categories.findMany({ select: { slug: true } });
+  return rows.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  "use cache";
+  cacheLife({ revalidate: 300 });
+  cacheTag("articles");
+
+  const { slug } = await params;
+  const category = await getCategory(slug);
+  if (!category) return { title: "Category not found" };
+
+  return {
+    title: category.name,
+    description: `Latest ${category.name} news from ${SITE_NAME}.`,
+    alternates: { canonical: `/category/${category.slug}` },
+  };
 }
 
 function excerpt(text: string, max = 150) {
