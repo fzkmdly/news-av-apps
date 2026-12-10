@@ -28,7 +28,7 @@ export default function CardArticle({ a }: Props) {
             alt={a.slug}
             fill
             sizes="(min-width: 1024px) 320px, 100vw"
-            className="object-cover mask-[linear-gradient(to_bottom,black_50%,transparent)]"
+            className="object-cover mask-[linear-gradient(to_bottom,black_40%,transparent_90%)]"
           />
           {/* Progressive blur on the lower part of the image */}
           <div className="absolute inset-x-0 bottom-0 h-24 backdrop-blur-lg mask-[linear-gradient(to_bottom,transparent,black)]" />

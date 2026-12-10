@@ -21,11 +21,32 @@ export default async function SiteHeader() {
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4">
         <Link href="/" className="text-2xl font-bold tracking-tight">
           The Daily News
         </Link>
 
+        <AuthButton />
+      </div>
+
+      <nav className="mx-auto flex max-w-5xl overflow-x-auto px-4 pb-3 items-center text-sm text-zinc-600 dark:text-zinc-400">
+        <div className="flex gap-5">
+          <Link
+            href="/"
+            className="whitespace-nowrap hover:text-zinc-900 dark:hover:text-zinc-50"
+          >
+            Home
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              href={`/category/${c.slug}`}
+              className="whitespace-nowrap hover:text-zinc-900 dark:hover:text-zinc-50"
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
         <Form
           action="/"
           className="order-last w-full sm:order-0 sm:ml-auto sm:w-64"
@@ -37,26 +58,6 @@ export default async function SiteHeader() {
             className="w-full rounded-full border border-zinc-300 bg-transparent px-4 py-1.5 text-sm dark:border-zinc-700"
           />
         </Form>
-
-        <AuthButton />
-      </div>
-
-      <nav className="mx-auto flex max-w-5xl gap-5 overflow-x-auto px-4 pb-3 text-sm text-zinc-600 dark:text-zinc-400">
-        <Link
-          href="/"
-          className="whitespace-nowrap hover:text-zinc-900 dark:hover:text-zinc-50"
-        >
-          Home
-        </Link>
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/category/${c.slug}`}
-            className="whitespace-nowrap hover:text-zinc-900 dark:hover:text-zinc-50"
-          >
-            {c.name}
-          </Link>
-        ))}
       </nav>
     </header>
   );
