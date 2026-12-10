@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { PAGE_SIZE, parsePage } from "@/lib/pagination";
 import { notFound } from "next/navigation";
 import Pagination from "../components/Pagination";
+import FeaturedArticle from "../components/FeaturedArticle";
 
 function excerpt(text: string, max = 150) {
   return text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
@@ -59,25 +60,7 @@ async function LatestArticles({ page = 1 }: { page?: number }) {
   return (
     <>
       {featured && (
-        <article className="border-b border-zinc-200 pb-8 dark:border-zinc-800">
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-            {featured.categories.name}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
-            <Link
-              href={`/articles/${featured.slug}`}
-              className="hover:underline"
-            >
-              {featured.headline}
-            </Link>
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
-            {excerpt(featured.main, 220)}
-          </p>
-          <p className="mt-3 text-sm text-zinc-500">
-            By {featured.authors.name} · {formatDate(featured.postdate)}
-          </p>
-        </article>
+        <FeaturedArticle key={featured.id} featured={featured}/>
       )}
 
       {grid.length > 0 && (
