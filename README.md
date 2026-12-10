@@ -4,7 +4,7 @@ A full-stack news outlet built with Next.js. Authors can register, log in, and p
 
 **Live demo:** _add your deployed link here_
 
-![Screenshot of the home page](./docs/screenshot/home.png)
+![Screenshot of the home page](./docs/screenshot/image.png)
 
 ## Features
 
