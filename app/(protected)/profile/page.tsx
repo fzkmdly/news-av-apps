@@ -110,7 +110,7 @@ export default function Account() {
       <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-black">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Link href="/" className="text-xl font-bold">
-            The Daily News
+            NewsAv
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <Link href="/dashboard" className="hover:underline">
