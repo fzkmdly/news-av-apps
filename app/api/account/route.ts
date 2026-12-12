@@ -1,7 +1,9 @@
 import { getAuthor } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
-import { error } from "next/dist/build/output/log";
 import { NextRequest, NextResponse } from "next/server";
+import { adminAuth } from "../firebase/firebase-admin";
+import { revalidateTag } from "next/cache";
+import { del } from "@vercel/blob";
 
 export async function POST(req: NextRequest) {
   const { fullname, email, bio } = await req.json();
@@ -59,4 +61,60 @@ export async function PUT(req: NextRequest) {
     console.error(error);
     return NextResponse.json({ error: "Failed to update" }, { status: 500 });
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  const idToken = await req.headers.get("Authorization")?.replace("Bearer ", "");
+
+  if (!idToken) { 
+    return NextResponse.json({ error: "Unauthorized Token" }, {status: 401})
+  }
+
+  let decoded;
+  try {
+    decoded = await adminAuth.verifyIdToken(idToken, true);
+  } catch (error) {
+    return NextResponse.json({ error: "Unauthorized Session Token" }, { status: 401 });
+  }
+
+    if (Date.now() / 1000 - decoded.auth_time > 5 * 60) {
+      return NextResponse.json(
+        { error: "recent-login-required" },
+        { status: 401 },
+      );
+    }
+
+  try {
+    const author = decoded.email
+      ? await prisma.authors.findUnique({
+          where: { email: decoded.email },
+          select: { id: true },
+        })
+      : null;
+
+    if (author) {
+      const covers = await prisma.articles.findMany({
+        where: { author_id: author.id, cover_image: { not: null } },
+        select: { cover_image: true },
+      });
+
+      await prisma.$transaction([
+        prisma.articles.deleteMany({ where: { author_id: author.id } }),
+        prisma.authors.delete({ where: { id: author.id } }),
+      ]);
+
+      await del(covers.map((c) => c.cover_image!)).catch(() => {});
+      revalidateTag("articles", "max");
+    }
+
+    await adminAuth.deleteUser(decoded.uid);
+  } catch (error) {
+    console.error("Account deletion failed:", error);
+    return NextResponse.json(
+      { error: "Could not delete account" },
+      { status: 500 },
+    );
+  }
+
+  return NextResponse.json({ ok: true });
 }

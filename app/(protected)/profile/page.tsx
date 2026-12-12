@@ -6,6 +6,7 @@ import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
+import DeleteAccountButton from "./DeleteAccountButton";
 
 type Article = {
   id: string;
@@ -100,10 +101,6 @@ export default function Account() {
       setError("Could not save the your changes.");
     }
   }
-
-  function handleResetPassword() { }
-
-  function handleDeleteAccount() { }
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50">
@@ -205,7 +202,7 @@ export default function Account() {
             <button
               type="submit"
               className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white disabled:opacity-50"
-              disabled={ status === "Loading"}
+              disabled={status === "Loading"}
             >
               {status === "Loading" ? "Sending..." : "Save"}
             </button>
@@ -220,13 +217,14 @@ export default function Account() {
               We&apos;ll email you a link to set a new one.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleResetPassword}
+          <Link
+            href="/reset-password"
             className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
-            Reset password
-          </button>
+            <p>
+              Reset password
+            </p>
+          </Link>
         </section>
 
         {/* Danger zone */}
@@ -239,13 +237,7 @@ export default function Account() {
               This permanently removes your profile.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleDeleteAccount}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
-          >
-            Delete
-          </button>
+          <DeleteAccountButton user={user}/>
         </section>
       </main>
     </div>
